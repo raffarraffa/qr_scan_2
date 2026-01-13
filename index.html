@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lector QR </title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="/assets/img/icono_QR_512.png">
+    <link rel="icon" href="/assets/img/icono_QR_192.png" sizes="32x32">
+</head>
+
+<body>
+    <div class="container">
+        <h1 class="title-qr">Scan QR-Barcode v1.0.3</h1>
+        <div class="camera-selector">
+            <label for="cameraSelect">Seleccionar Cámara:</label>
+            <select id="cameraSelect">
+                <option value="">Cargando cámaras...</option>
+            </select>
+        </div>
+        <div class="video-container">
+            <video id="video" autoplay playsinline></video>
+        </div>
+        <canvas id="canvas"></canvas>
+        <div class="controls">
+            <button id="startBtn">Iniciar Cámara</button>
+            <button id="stopBtn" disabled>Detener</button>
+        </div>
+        <div id="status" class="status info">
+            Presiona "Iniciar Cámara" para comenzar
+        </div>
+    </div>
+
+    <!-- <script src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2/dist/quagga.min.js"></script> -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="/assets/js/qr_scan2.js"></script>
+    <!-- Botón de instalación PWA -->
+    <button id="installButton"
+        style="display: none; position: fixed; bottom: 20px; right: 20px; padding: 12px 24px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; z-index: 1000; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        Instalar App
+    </button>
+
+    <!-- Script para el botón de instalación -->
+    <script>
+        let deferredPrompt;
+        const installButton = document.getElementById('installButton');
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installButton.style.display = 'block';
+            console.log('✅ PWA instalable - botón mostrado');
+        });
+
+        installButton.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            console.log('Usuario ' + outcome + ' la instalación');
+            deferredPrompt = null;
+            installButton.style.display = 'none';
+        });
+
+        window.addEventListener('appinstalled', () => {
+            console.log('✅ PWA instalada exitosamente');
+            installButton.style.display = 'none';
+        });
+    </script>
+
+    <!-- Service Worker con auto-actualización -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => {
+                        console.log('Service Worker registered');
+                        // Verifica actualizaciones cada hora
+                        setInterval(() => {
+                            reg.update();
+                        }, 3600000);
+                    })
+                    .catch(err => console.log('Service Worker registration failed', err));
+            });
+        }
+    </script>
+</body>
+
+</html>

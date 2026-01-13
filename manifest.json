@@ -1,0 +1,25 @@
+{
+  "name": "Scan QR ",
+  "short_name": "QR Scan",
+  "description": "Lector de códigos QR de alto rendimiento con WebAssembly",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#667eea",
+  
+  "icons": [
+    {
+      "src": "/assets/img/icono_QR_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/img/icono_QR_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
+
